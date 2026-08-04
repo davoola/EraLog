@@ -1,0 +1,2347 @@
+/* =========================================================
+   全局 / 公共样式
+   说明：这一段放的是「所有页面」或者「已登录后的多个页面」都会
+   用到的基础样式（CSS reset、全局字体/背景色、公共顶部导航栏等）。
+   ========================================================= */
+
+/* 全局 CSS reset：统一所有元素的盒模型为 border-box，避免 padding/border 撑大元素宽高 */
+* {
+  box-sizing: border-box;
+}
+
+/* ---- 主题变量（.env 里 THEME=dark|warm 切换，由 siteConfig.js 写到 <html data-theme="..."> 上）----
+   dark：默认的冷色调深色主题；warm：更贴近"家庭相册"感觉的暖色调主题。
+   目前覆盖的是背景、卡片、强调色等最影响观感的一批变量，书卷阅读弹层本来就是独立的暖色配色，
+   不受这里影响。 */
+:root {
+  --color-bg: #14161a;
+  --color-bg-elevated: #1a1c22;
+  --color-card-bg: #1f2229;
+  --color-border: #2c3038;
+  --color-text: #e8e8e8;
+  --color-text-dim: #9a9da5;
+  --color-accent: #5a8dee;
+  --color-accent-hover: #8fb4ff;
+  --color-accent-rgb: 90, 141, 238;
+}
+
+html[data-theme="warm"] {
+  --color-bg: #221c14;
+  --color-bg-elevated: #2a2219;
+  --color-card-bg: #2e2519;
+  --color-border: #4a3c28;
+  --color-text: #f2e9d8;
+  --color-text-dim: #b5a688;
+  --color-accent: #e2a15a;
+  --color-accent-hover: #f0c47f;
+  --color-accent-rgb: 226, 161, 90;
+}
+
+/* 页面级基础样式：统一字体、深色背景与文字颜色，所有页面都基于这个底色 */
+body {
+  margin: 0;
+  font-family: -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* 所有 <button> 的基础重置：去掉默认边框/圆角，统一光标和字重，具体配色由各自的类名决定 */
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ---- 公共顶部导航栏 topbar ----
+   所有页面共用同一套顶部导航栏样式。 */
+
+/* 顶部导航栏容器：左右两端对齐（左边站点品牌，右边用户信息/操作按钮） */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  background: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* 顶部导航栏左侧的站点品牌（logo + 名称）容器 */
+.topbar .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+/* 顶部导航栏里的站点 logo 图片 */
+.topbar .brand-logo {
+  height: 24px;
+  width: auto;
+  object-fit: contain;
+}
+
+/* 顶部导航栏右侧的用户信息区域（当前用户名、退出登录等按钮的容器） */
+.topbar .user-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--color-text-dim);
+}
+
+/* 响应式：窄屏下顶部导航栏允许换行、缩小字号，避免挤压变形（index/chat/player 共用） */
+@media (max-width: 860px) {
+  .topbar {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .topbar .brand {
+    font-size: 15px;
+  }
+
+  .topbar .user-area {
+    font-size: 12px;
+    gap: 8px;
+  }
+}
+
+/* ---- 通用 Lightbox：全屏查看图片，支持左右/上下键切换、Esc 关闭、点击空白处关闭 ----
+   index.html（搜索结果直接查看）、browse.html/images.html（图片栏目缩略图）共用同一套
+   lightbox 结构和样式，具体交互逻辑见 public/js/lightbox.js。 */
+
+/* 全屏遮罩层 */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+/* 当前查看的大图：等比例缩放，不超过视口的大部分空间，给顶部/底部留出按钮和说明文字的位置 */
+.lightbox-image {
+  max-width: 90vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 4px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* 关闭按钮：右上角圆形按钮 */
+.lightbox-close {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #fff;
+  font-size: 20px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* 上一张 / 下一张按钮：左右两侧竖直居中的圆形按钮。
+   只有一张图（比如搜索结果直接查看单张图片）时，lightbox.js 会把这两个按钮隐藏掉。 */
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #fff;
+  font-size: 28px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.lightbox-nav:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.lightbox-prev {
+  left: 20px;
+}
+
+.lightbox-next {
+  right: 20px;
+}
+
+/* 底部文件名 + "第 N / 共 M 张" 说明文字（只有一张图时不显示"第 N / 共 M 张"部分） */
+.lightbox-caption {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #d0d0d0;
+  font-size: 13px;
+  text-align: center;
+  max-width: 80vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 响应式：窄屏下按钮/留白稍微缩小，把更多空间留给图片本身 */
+@media (max-width: 860px) {
+  .lightbox-image {
+    max-width: 94vw;
+    max-height: 80vh;
+  }
+
+  .lightbox-nav {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+
+  .lightbox-close {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+    top: 12px;
+    right: 12px;
+  }
+
+  .lightbox-prev {
+    left: 8px;
+  }
+
+  .lightbox-next {
+    right: 8px;
+  }
+}
+
+/* ---- Markdown 在线阅读弹层：点击"文档"栏目里 .md 文件的"阅读"按钮时打开 ----
+   结构上和 lightbox 是同一种"全屏遮罩 + 居中内容"套路，但这里是一个带滚动条的
+   长文阅读框，而不是一张图，所以另起一套样式，不复用 .lightbox 本身的规则。
+   内部渲染用的是 .msg .bubble 那一整套 EraLog Markdown 排版 CSS，这里只负责外层的浮层容器。 */
+.md-reader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  box-sizing: border-box;
+}
+
+.md-reader[hidden] {
+  display: none;
+}
+
+.md-reader-box {
+  background: #1c1e24;
+  border: 1px solid #2c3038;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 900px;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+}
+
+.md-reader-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #2c3038;
+  flex-shrink: 0;
+}
+
+.md-reader-title {
+  flex: 1;
+  text-align: center;
+  font-size: 18px;
+  color: #ffffcc;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Kaiti SC", "STKaiti", "DFKai-SB", "KaiTi", serif;
+  font-weight: 500;
+  position: relative;
+  padding-bottom: 8px;
+}
+.md-reader-title::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, rgba(255, 60, 60, 0), rgba(255, 40, 40, 1) 50%, rgba(255, 60, 60, 0));
+  box-shadow: 0 0 6px rgba(255, 40, 40, 0.9),
+              0 0 12px rgba(255, 0, 0, 0.5);
+}
+
+.md-reader-close {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: #9a9da5;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 2px 6px;
+  line-height: 1;
+}
+
+.md-reader-close:hover {
+  color: #e8e8e8;
+}
+
+.md-reader-content {
+  overflow-y: auto;
+  padding: 18px;
+}
+
+/* 阅读弹层里用的是完整宽度的正文，而不是"最多占 90% 宽度的气泡"那种紧凑排版，
+   借用 .msg .bubble 的 Markdown 排版样式的同时，把这两条宽度限制去掉。 */
+.md-reader-content .msg,
+.md-reader-content .msg .bubble {
+  width: 100%;
+  max-width: 100%;
+}
+
+.md-reader-content .msg .bubble {
+  background: transparent;
+  padding: 0;
+}
+
+/* ---- 阅读弹层专属的排版：比 .msg .bubble 默认的紧凑尺寸明显放大一档 ----
+   .msg .bubble 默认的标题/引用/列表故意做得很克制（原本是给紧凑的气泡式内容用的），
+   直接搬到一个独立的长文阅读弹层里就会显得"看起来像没生效"。这里针对
+   .md-reader-content 单独放大字号、间距、行距，做出清晰的排版层级，
+   同时不影响 .msg .bubble 默认场景下本来就偏紧凑的样式。 */
+.md-reader-content .msg {
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.md-reader-content .msg .bubble .md-heading {
+  margin: 22px 0 12px;
+  line-height: 1.35;
+  font-weight: 700;
+  color: #f2f2f3;
+}
+.md-reader-content .msg .bubble .md-heading:first-child {
+  margin-top: 0;
+}
+.md-reader-content .msg .bubble h1.md-heading {
+  font-size: 28px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #2c3038;
+}
+.md-reader-content .msg .bubble h2.md-heading {
+  font-size: 23px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #2c3038;
+}
+.md-reader-content .msg .bubble h3.md-heading { font-size: 19px; }
+.md-reader-content .msg .bubble h4.md-heading { font-size: 17px; }
+.md-reader-content .msg .bubble h5.md-heading,
+.md-reader-content .msg .bubble h6.md-heading { font-size: 16px; }
+
+.md-reader-content .msg .bubble p.md-p {
+  margin: 14px 0;
+}
+
+.md-reader-content .msg .bubble .md-quote {
+  margin: 14px 0;
+  padding: 8px 18px;
+  border-left: 4px solid #5a8dee;
+  background: rgba(90, 141, 238, 0.08);
+  border-radius: 0 6px 6px 0;
+  color: #ced1d8;
+  opacity: 1;
+}
+.md-reader-content .msg .bubble .md-quote .md-quote {
+  background: rgba(90, 141, 238, 0.05);
+}
+
+.md-reader-content .msg .bubble .md-list {
+  margin: 12px 0;
+  padding-left: 28px;
+}
+.md-reader-content .msg .bubble .md-list li {
+  margin: 8px 0;
+}
+
+.md-reader-content .msg .bubble pre.md-code-block code {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.md-reader-content .msg .bubble .md-hr {
+  margin: 24px 0;
+}
+
+.md-reader-content .msg .bubble .md-table th,
+.md-reader-content .msg .bubble .md-table td {
+  padding: 8px 12px;
+  font-size: 13px;
+}
+
+/* 响应式：窄屏下弹层留白收窄，尽量把空间让给正文 */
+@media (max-width: 860px) {
+  .md-reader {
+    padding: 16px;
+  }
+
+  .md-reader-header {
+    padding: 12px 14px;
+  }
+
+  .md-reader-content {
+    padding: 14px;
+  }
+}
+
+
+/* 页脚版权文字（所有页面共用） */
+.copyright {
+  text-align: center;
+  font-size: 12px;
+  color: var(--color-text-dim);
+  padding: 16px 0 20px;
+}
+
+/* ---- 视频列表（含文件夹）---- */
+
+/* 视频/文件夹卡片的网格布局容器：自动按最小宽度换行排列 */
+.video-grid {
+  padding: 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* 单个视频/文件夹卡片：悬浮时高亮边框，提示可点击 */
+.video-card {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.video-card:hover {
+  border-color: var(--color-accent);
+}
+
+/* 视频卡片的缩略图容器（未加载出真实缩略图前，先显示占位背景色） */
+.video-card .thumb {
+  position: relative;
+  height: 124px;
+  border-radius: 8px;
+  background: var(--color-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--color-text-dim);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+/* 真实缩略图 <img>：默认透明，加载成功后再淡入显示 */
+.video-card .thumb-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0; /* 默认隐藏，加载成功后才显示，避免破图标先闪一下 */
+}
+
+/* 缩略图加载完成后的状态：让上面的 .thumb-img 显示出来 */
+.video-card .thumb.thumb-loaded .thumb-img {
+  opacity: 1;
+}
+
+/* 默认的 ▶ 占位图标（缩略图还没加载出来时显示，加载成功后会被盖住） */
+.video-card .thumb-fallback {
+  position: relative;
+  z-index: 1;
+}
+
+/* 缩略图加载成功后，占位图标就不需要了，隐藏掉 */
+.video-card .thumb.thumb-loaded .thumb-fallback {
+  display: none;
+}
+
+/* 缩略图加载失败（没装 ffmpeg / 生成失败）：彻底隐藏图片层，只留占位图标 */
+.video-card .thumb.thumb-fallback-active .thumb-img {
+  display: none;
+}
+
+/* 缩略图加载成功后，叠加一个半透明播放按钮，提示这是可点击播放的视频 */
+.video-card .thumb-play-overlay {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.15);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 22px;
+}
+
+/* 只有缩略图加载成功时才显示这个播放按钮叠层 */
+.video-card .thumb.thumb-loaded .thumb-play-overlay {
+  display: flex;
+}
+
+/* 视频/文件夹的名称文字 */
+.video-card .name {
+  font-size: 14px;
+  word-break: break-all;
+  margin-bottom: 4px;
+}
+
+/* 视频卡片的次要信息文字（比如文件大小/时长等元信息） */
+.video-card .meta {
+  font-size: 12px;
+  color: var(--color-text-dim);
+}
+
+/* 当前目录下没有视频/文件夹时的空状态提示 */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--color-text-dim);
+  line-height: 1.8;
+}
+.empty-state code {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 12px;
+  color: var(--color-text);
+}
+
+/* 响应式：窄屏下视频网格改为更小的卡片、更紧凑的间距 */
+@media (max-width: 860px) {
+  .video-grid {
+    padding: 14px;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .video-card {
+    padding: 10px;
+  }
+
+  .video-card .thumb {
+    height: 80px;
+    font-size: 22px;
+  }
+
+  .video-card .name {
+    font-size: 13px;
+  }
+}
+
+/* 更窄的屏幕（常见手机竖屏）进一步压缩视频网格间距 */
+@media (max-width: 420px) {
+  .video-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px;
+  }
+}
+
+/* ---- 图片库 ----
+   纪元详情页首屏最多展示 8 张缩略图；点击任意一张缩略图打开下面的 lightbox 后，
+   左右/上下键翻页翻的是"这个纪元下的全部图片"，不受首屏只展示 8 张的限制。 */
+
+.gallery[hidden] {
+  display: none;
+}
+
+/* 图片库缩略图：图片本身就是"内容"，不像视频缩略图需要异步生成，
+   不需要 .thumb-img 那套淡入/失败兜底逻辑，直接铺满 .thumb 容器显示即可 */
+.gallery-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---- 文档 ----
+   纪元 Documents 文件夹下如果有 docx/doc/xlsx/xls/pptx/ppt/pdf/md/txt
+   或 zip/7z/rar 等压缩包，就显示这个栏目；没有的话 #attachments
+   带 [hidden] 属性，整块不占用任何空间，页面布局和原来完全一样。 */
+
+/* 文档栏目外层容器：卡片样式，和 .video-grid 保持同一套视觉语言 */
+.attachments {
+  max-width: 1200px;
+  margin: 0 auto 24px;
+  padding: 0 24px;
+}
+
+/* [hidden] 时彻底不占位（保险起见显式声明，避免被别的规则意外覆盖 display） */
+.attachments[hidden] {
+  display: none;
+}
+
+/* 附件列表容器：卡片背景，内部每一行之间用分隔线隔开 */
+.attachments-list {
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+/* 单条附件：图标 + 文件名/大小 + 右侧下载链接，一行一个文件 */
+.attachment-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* 最后一行不需要底部分隔线 */
+.attachment-item:last-child {
+  border-bottom: none;
+}
+
+/* 文件类型图标（SVG，按扩展名区分颜色，见 mdReader.js 里的 FILE_ICON_MAP） */
+.attachment-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+/* 文件名 + 大小的纵向排列容器，撑满图标和下载链接之间的剩余空间 */
+.attachment-info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 文件名：过长时省略号截断 */
+.attachment-name {
+  font-size: 14px;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 文件大小：弱化颜色，作为次要信息 */
+.attachment-size {
+  font-size: 12px;
+  color: var(--color-text-dim);
+  margin-top: 2px;
+}
+
+/* 下载链接：红色文字，和应用里其它强调色（错误提示）保持同一色系 */
+.attachment-download {
+  flex-shrink: 0;
+  color: #e2554a;
+  font-size: 13px;
+  text-decoration: none;
+  padding: 4px 8px;
+}
+
+.attachment-download:hover {
+  text-decoration: underline;
+}
+
+/* "阅读"按钮：只有 Markdown 文件才会出现，放在下载前面。用中性蓝色和"下载"的强调红区分开，
+   暗示这是一个更轻量、不产生下载动作的操作。 */
+.attachment-read {
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  color: var(--color-accent-hover);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.attachment-read:hover {
+  text-decoration: underline;
+}
+
+/* 响应式：窄屏下附件栏目左右留白收窄，行内边距也相应缩小 */
+@media (max-width: 860px) {
+  .attachments {
+    padding: 0 14px;
+  }
+
+  .attachment-item {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+
+  .attachment-name {
+    font-size: 13px;
+  }
+}
+
+/* =========================================================
+   纪元时间轴页结束 (index.html)
+   ========================================================= */
+
+
+/* =========================================================
+   Markdown 阅读弹层内容渲染 + 播放页视频容器
+   说明：这一段样式服务于两处场景——
+   1）mdReader.js 打开的"阅读弹层"，内容外层用 .msg > .bubble 包一层，
+      markdown.js 生成的 .md-heading/.md-quote/.md-list/.md-table/
+      .md-code-block 等 class 都在这里定义视觉样式；
+   2）player.html 播放页的原生 <video> 容器 .video-wrap。
+   ========================================================= */
+
+/* "返回"链接：browse.html/images.html/videos.html/attachments.html/player.html 顶部共用 */
+.back-link {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--color-accent);
+}
+
+/* 阅读内容外层容器 */
+.msg {
+  font-size: 14px;
+  line-height: 1.7;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 内容气泡本体 */
+.msg .bubble {
+  display: inline-block;
+  background: #262932;
+  padding: 9px 14px;
+  border-radius: 4px 16px 16px 16px;
+  max-width: 90%;
+  word-break: break-word;
+}
+
+/* 内联行代码（单个反引号包裹的代码） */
+.msg .bubble code {
+  background: rgba(0, 0, 0, 0.25);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: "SF Mono", Consolas, monospace;
+  font-size: 12px;
+}
+
+/* 超链接颜色 */
+.msg .bubble a {
+  color: #9ec1ff;
+  text-decoration: underline;
+}
+
+/* 删除线文字（~~text~~） */
+.msg .bubble del {
+  opacity: 0.7;
+}
+
+/* ---- Markdown 扩展语法样式（由 markdown.js 生成对应的 class） ---- */
+
+.msg .bubble .md-heading {
+  margin: 4px 0;
+  line-height: 1.3;
+  font-weight: 700;
+  color: #f2f2f3;
+}
+.msg .bubble h1.md-heading { font-size: 17px; }
+.msg .bubble h2.md-heading { font-size: 16px; }
+.msg .bubble h3.md-heading,
+.msg .bubble h4.md-heading,
+.msg .bubble h5.md-heading,
+.msg .bubble h6.md-heading { font-size: 14px; }
+
+.msg .bubble .md-quote {
+  border-left: 3px solid #4a4d55;
+  padding: 2px 10px;
+  margin: 6px 0;
+  color: #b0b3ba;
+}
+
+.msg .bubble .md-list {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+
+.msg .bubble .md-list li {
+  margin: 2px 0;
+}
+
+.msg .bubble li.md-task {
+  list-style: none;
+  margin-left: -20px;
+}
+
+.msg .bubble li.md-task input[type='checkbox'] {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.msg .bubble .md-hr {
+  border: none;
+  border-top: 1px solid #3a3d45;
+  margin: 10px 0;
+}
+
+.msg .bubble .md-table-wrap {
+  overflow-x: auto;
+  margin: 6px 0;
+}
+
+.msg .bubble .md-table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.msg .bubble .md-table th,
+.msg .bubble .md-table td {
+  border: 1px solid #3a3d45;
+  padding: 4px 10px;
+  text-align: left;
+}
+
+.msg .bubble .md-table th {
+  background: rgba(255, 255, 255, 0.05);
+  font-weight: 600;
+}
+
+.msg .bubble details {
+  margin: 6px 0;
+  border: 1px solid #3a3d45;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.msg .bubble summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #c8c8c8;
+}
+
+.msg .bubble details[open] summary {
+  margin-bottom: 6px;
+}
+
+.msg .bubble img.md-image {
+  max-width: 100%;
+  border-radius: 8px;
+  display: block;
+  margin: 6px 0;
+}
+
+.msg .bubble p.md-p {
+  margin: 6px 0;
+}
+
+.msg .bubble p.md-p:first-child {
+  margin-top: 0;
+}
+
+.msg .bubble p.md-p:last-child {
+  margin-bottom: 0;
+}
+
+.msg .bubble .md-code-block-wrap {
+  position: relative;
+  margin: 8px 0;
+}
+
+.msg .bubble pre.md-code-block {
+  background: #14161a;
+  border: 1px solid #2c3038;
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-size: 13px;
+}
+
+.msg .bubble pre.md-code-block code {
+  background: transparent;
+  padding: 0;
+  font-family: "SF Mono", Consolas, monospace;
+}
+
+.md-copy-btn {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #9a9da5;
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.md-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.md-copy-btn.copied {
+  color: #6bcf8a;
+}
+
+.msg .bubble code.math-inline {
+  background: rgba(90, 141, 238, 0.12);
+  color: #cbd8f5;
+  font-family: "SF Mono", Consolas, monospace;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.msg .bubble pre.math-block {
+  background: #14161a;
+  border: 1px solid #2c3038;
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.msg .bubble pre.math-block code {
+  background: transparent;
+  padding: 0;
+  font-family: "SF Mono", Consolas, monospace;
+  color: #cbd8f5;
+}
+
+.msg .bubble .md-list .md-list {
+  margin: 2px 0;
+}
+
+.msg .bubble .md-quote .md-quote {
+  border-left-color: #3a3d45;
+}
+
+.msg .bubble .md-quote .md-quote .md-quote {
+  border-left-color: #2c2f36;
+}
+
+/* ---- 播放页视频容器 ---- */
+
+/* 视频播放器外层包裹容器 */
+.video-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+/* 原生 <video> 标签本体：等比例撑满容器 */
+.video-wrap video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+  display: block;
+}
+
+/* =========================================================
+   纪元详情页组件 (browse.html / images.html / videos.html /
+   attachments.html / 简化版 player.html)
+   ========================================================= */
+
+/* 播放页：视频铺满可视高度 */
+.simple-player-wrap {
+  height: calc(100vh - 57px);
+  background: #000;
+}
+
+.simple-player-wrap .video-wrap {
+  height: 100%;
+}
+
+@media (max-width: 860px) {
+  .section {
+    padding: 0 14px;
+  }
+}
+
+/* =========================================================
+   EraLog 新增样式：纪元时间轴 / 目录浏览 / 书卷质感阅读器 / 过渡动画
+   ========================================================= */
+
+/* ---- 页面淡入过渡：多页应用没有真正的路由动画，用一个轻量的入场淡入
+   + 轻微上浮模拟"丝滑切换"的感觉，成本很低但观感提升明显 ---- */
+@keyframes eralog-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+  animation: eralog-fade-in 0.45s ease both;
+}
+
+/* ---- 首页品牌区：中文名 + 英文名 ---- */
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.brand-titles .brand-cn {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.brand-titles .brand-en {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--color-text-dim);
+  text-transform: uppercase;
+}
+
+/* ---- 纪元时间轴 ---- */
+.era-timeline {
+  max-width: 900px;
+  margin: 32px auto 60px;
+  padding: 0 24px;
+  position: relative;
+}
+
+/* 贯穿全程的竖线 */
+.era-timeline::before {
+  content: '';
+  position: absolute;
+  left: 47px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, rgba(var(--color-accent-rgb), 0.05), rgba(var(--color-accent-rgb), 0.55) 12%, rgba(var(--color-accent-rgb), 0.55) 88%, rgba(var(--color-accent-rgb), 0.05));
+}
+
+.era-node {
+  position: relative;
+  display: flex;
+  gap: 20px;
+  padding: 0 0 32px;
+  text-decoration: none;
+  color: inherit;
+}
+.era-node:last-child {
+  padding-bottom: 0;
+}
+
+.era-node-icon {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--color-card-bg);
+  border: 2px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  z-index: 1;
+  position: relative;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* 纪元序号徽章：叠在图标右下角的小圆点，方便一眼看出这是第几个纪元 */
+.era-node-order {
+  position: absolute;
+  bottom: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.era-node:hover .era-node-icon {
+  border-color: var(--color-accent);
+  transform: scale(1.06);
+  box-shadow: 0 0 0 6px rgba(var(--color-accent-rgb), 0.12);
+}
+
+.era-node-card {
+  flex: 1;
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.era-node:hover .era-node-card {
+  border-color: var(--color-accent);
+  transform: translateX(2px);
+}
+
+.era-node-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 10px;
+}
+.era-node-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--color-text-dim);
+}
+.era-node-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ---- 面包屑导航 ---- */
+.breadcrumb {
+  max-width: 1200px;
+  margin: 16px auto 0;
+  padding: 0 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-dim);
+}
+.breadcrumb a {
+  color: var(--color-accent-hover);
+  text-decoration: none;
+}
+.breadcrumb a:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+.breadcrumb .crumb-sep {
+  color: var(--color-border);
+}
+.breadcrumb .crumb-current {
+  color: var(--color-text);
+}
+
+.page-title-row {
+  max-width: 1200px;
+  margin: 6px auto 0;
+  padding: 0 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.page-title-row .page-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.page-title-row .page-title-icon {
+  font-size: 22px;
+}
+
+/* ---- 栏目标题 + "更多" 链接（图片/视频/附件三个栏目共用） ---- */
+.section {
+  max-width: 1200px;
+  margin: 0 auto 28px;
+  padding: 0 24px;
+}
+.section[hidden] { display: none; }
+
+.section-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.section-title {
+  font-size: 15px;
+  color: var(--color-accent);
+  display: inline-block;
+  cursor: default;
+  transition: color 0.2s ease, font-size 0.2s ease, text-shadow 0.2s ease;
+}
+.section-title:hover {
+  color: var(--color-accent-hover);
+  font-size: 17px;
+  text-shadow: 0 0 10px rgba(var(--color-accent-rgb), 0.45);
+}
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.more-link {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.more-link:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.zip-download-btn {
+  font-size: 13px;
+  color: var(--color-accent-hover);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.zip-download-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.inline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* "全部图片"页专用的高密度相册网格：卡片更小、间距更紧，同屏能看到更多张 */
+.photo-grid {
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+/* 相册卡片：去掉文件名/大小的常驻文字，只留缩略图本身，文件名靠原生 title 属性
+   悬浮提示（card.title = 文件名，见 images.js），不占用额外的视觉空间 */
+.photo-card {
+  padding: 0;
+  overflow: hidden;
+}
+.photo-card .photo-thumb {
+  height: 160px;
+  border-radius: 10px;
+  margin: 0;
+}
+
+/* ---- 视频说明文字块（同名 .md 文件） ---- */
+.video-caption-block {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 12px 24px 30px;
+}
+.video-caption-block[hidden] { display: none; }
+
+/* 折叠标题栏：默认折叠状态，点击展开/收起说明文字面板，避免常驻占用播放页空间 */
+.video-caption-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+.video-caption-toggle:hover {
+  border-color: var(--color-accent);
+}
+.video-caption-chevron {
+  transition: transform 0.2s ease;
+  color: var(--color-text-dim);
+}
+.video-caption-toggle[aria-expanded="true"] .video-caption-chevron {
+  transform: rotate(90deg);
+}
+
+.video-caption-panel {
+  padding-top: 10px;
+}
+.video-caption-panel[hidden] { display: none; }
+
+/* ---- 书卷质感阅读器：只作用在 .md-reader-content 内部，用暖色纸张背景 +
+   楷体，和站点其余部分的冷色深色调形成"翻开一本书"的对比感 ---- */
+.md-reader-box.literary {
+  background: #241f14;
+  border-color: #3a3320;
+}
+.md-reader-box.literary .md-reader-header {
+  border-bottom-color: #3a3320;
+  background: linear-gradient(180deg, rgba(255, 255, 204, 0.04), transparent);
+}
+.md-reader-box.literary .md-reader-close {
+  color: #b8ae86;
+}
+.md-reader-box.literary .md-reader-close:hover {
+  color: #ffffcc;
+}
+.md-reader-box.literary .md-reader-content .msg {
+  font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", serif;
+  color: #e9e1c0;
+  font-size: 16px;
+}
+.md-reader-box.literary .md-reader-content .msg .bubble .md-heading {
+  color: #ffffcc;
+}
+.md-reader-box.literary .md-reader-content .msg .bubble .md-quote {
+  border-left-color: #e2554a;
+  background: rgba(255, 255, 204, 0.05);
+  color: #d8cfa8;
+}
+.md-reader-box.literary .md-reader-content .msg .bubble a {
+  color: #f0c419;
+}
+.md-reader-box.literary .md-reader-content .msg .bubble .md-table th {
+  color: #ffffcc;
+  border-color: #3a3320;
+}
+.md-reader-box.literary .md-reader-content .msg .bubble .md-table td {
+  border-color: #3a3320;
+}
+
+/* 播放页说明文字块：和阅读弹层同一套"书卷"配色，但是常驻卡片而不是弹层。
+   选择器写成 .bubble.literary-caption（而不是单独 .literary-caption）是为了让
+   specificity 追平基础的 .msg .bubble 规则，否则那条规则的 background/padding
+   会因为两个 class 的选择器优先级更高而盖掉这里的暖色卡片背景。 */
+.bubble.literary-caption {
+  font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", serif;
+  background: #241f14;
+  border: 1px solid #3a3320;
+  border-radius: 10px;
+  padding: 18px 22px;
+  color: #e9e1c0;
+  font-size: 15px;
+  line-height: 1.85;
+}
+.literary-caption .md-heading { color: #ffffcc; }
+.literary-caption .md-quote { border-left-color: #e2554a; background: rgba(255, 255, 204, 0.05); color: #d8cfa8; }
+.literary-caption a { color: #f0c419; }
+
+/* KaTeX 数学公式颜色适配暖色阅读背景 */
+.md-reader-box.literary .katex { color: #e9e1c0; }
+
+/* 响应式 */
+@media (max-width: 860px) {
+  .era-timeline { padding: 0 14px; }
+  .era-timeline::before { left: 35px; }
+  .era-node-icon { width: 44px; height: 44px; font-size: 20px; }
+  .section { padding: 0 14px; }
+  .breadcrumb { padding: 12px 14px 0; }
+  .page-title-row { padding: 0 14px; }
+  .video-caption-block { padding: 14px 14px 30px; }
+}
+
+/* =========================================================
+   孩子简介区（首页，时间轴上方）+ 纪元 about.md 简介区（browse.html）
+   ========================================================= */
+
+.profile-intro {
+  max-width: 900px;
+  margin: 32px auto 8px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+/* 头像用淡金色光晕边框，让首页"主角"更突出，和站点其它地方冷色调的强调色区分开 */
+.profile-avatar {
+  flex-shrink: 0;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba(230, 190, 110, 0.55);
+  box-shadow: 0 0 0 5px rgba(230, 190, 110, 0.14), 0 0 20px rgba(230, 190, 110, 0.18);
+  background: var(--color-card-bg);
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.profile-text-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-text {
+  color: var(--color-text);
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+.profile-text p {
+  margin: 0 0 6px;
+}
+.profile-text p:last-child {
+  margin-bottom: 0;
+}
+
+/* 荣誉栏：纪元/图片/文档/视频总数，作为简介下方的小统计条 */
+.profile-stats {
+  display: flex;
+  gap: 24px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.profile-stats[hidden] { display: none; }
+.stat-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.stat-num {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--color-text-dim);
+}
+
+@media (max-width: 640px) {
+  .profile-intro {
+    flex-direction: column;
+    text-align: center;
+    gap: 14px;
+  }
+  .profile-stats {
+    justify-content: center;
+  }
+}
+
+/* ---- 全站搜索 ---- */
+.site-search {
+  max-width: 900px;
+  margin: 22px auto 0;
+  padding: 0 24px;
+  position: relative;
+  z-index: 50;
+}
+.site-search-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  background: var(--color-card-bg);
+  color: var(--color-text);
+  font-size: 14px;
+}
+.site-search-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+.search-results {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: calc(100% + 6px);
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  max-height: 360px;
+  overflow-y: auto;
+  z-index: 20;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+.search-results[hidden] { display: none; }
+.search-result-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 13px;
+}
+.search-result-item:last-child { border-bottom: none; }
+.search-result-item:hover { background: rgba(255, 255, 255, 0.04); }
+.search-result-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--color-text);
+}
+.search-result-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.search-result-name mark {
+  background: rgba(var(--color-accent-rgb), 0.35);
+  color: var(--color-text);
+  border-radius: 3px;
+  padding: 0 1px;
+}
+.search-result-era {
+  flex-shrink: 0;
+  color: var(--color-text-dim);
+  font-size: 12px;
+}
+.search-result-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 4px;
+}
+.search-action-btn {
+  flex-shrink: 0;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-accent-hover);
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.search-action-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+.search-empty, .search-more {
+  padding: 12px 14px;
+  color: var(--color-text-dim);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---- "加载更多"按钮（图片/视频/文档全量列表页，分批渲染用）---- */
+.load-more-btn {
+  display: block;
+  margin: 20px auto 30px;
+  padding: 9px 22px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-dim);
+  border-radius: 999px;
+  font-size: 13px;
+}
+.load-more-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+/* ---- 骨架屏：数据还没返回之前的加载态占位，比纯文字"正在加载..."更平滑 ---- */
+@keyframes eralog-shimmer {
+  0% { background-position: -300px 0; }
+  100% { background-position: 300px 0; }
+}
+.skeleton-grid {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.skeleton-card {
+  height: 180px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--color-card-bg) 25%, var(--color-border) 37%, var(--color-card-bg) 63%);
+  background-size: 600px 100%;
+  animation: eralog-shimmer 1.4s ease infinite;
+}
+.skeleton-timeline {
+  max-width: 900px;
+  margin: 32px auto;
+  padding: 0 24px;
+}
+.skeleton-node {
+  height: 78px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  background: linear-gradient(90deg, var(--color-card-bg) 25%, var(--color-border) 37%, var(--color-card-bg) 63%);
+  background-size: 600px 100%;
+  animation: eralog-shimmer 1.4s ease infinite;
+}
+
+/* 纪元详情页标题骨架：高度和真实的 .page-title-row 相近，数据返回前先占好位，
+   避免"骨架屏 -> 标题"切换时页面内容整体往下跳一截" */
+.skeleton-title-row {
+  height: 30px;
+  display: flex;
+  align-items: center;
+}
+.skeleton-title-bar {
+  width: 220px;
+  height: 22px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--color-card-bg) 25%, var(--color-border) 37%, var(--color-card-bg) 63%);
+  background-size: 600px 100%;
+  animation: eralog-shimmer 1.4s ease infinite;
+}
+
+/* 纪元 about.md 简介：直接铺在页面上（不是弹层），沿用"书卷"配色，
+   放在面包屑/标题下方、图片栏目上方，作为整个纪元的开场白 */
+.era-about {
+  max-width: 900px;
+  margin: 18px auto 30px;
+  padding: 0 24px;
+}
+.era-about[hidden] { display: none; }
+.era-about-card {
+  font-family: "STKaiti", "KaiTi", "Kaiti SC", "Songti SC", "Noto Serif SC", serif;
+  background: #241f14;
+  border: 1px solid #3a3320;
+  border-radius: 10px;
+  padding: 20px 24px;
+  color: #e9e1c0;
+  font-size: 15.5px;
+  line-height: 1.9;
+}
+/* eraAboutBody 现在是 .era-about-card 内部的 .msg .bubble（为了继承标题/列表/表格/
+   代码块的完整排版样式），bubble 自己默认的深灰背景/内边距要去掉，不然会在暖色卡片
+   里面又叠一层灰底方块 */
+.era-about-card.msg .bubble {
+  background: transparent;
+  padding: 0;
+}
+.era-about-card .md-heading { color: #ffffcc; }
+.era-about-card .md-quote {
+  border-left-color: #e2554a;
+  background: rgba(255, 255, 204, 0.05);
+  color: #d8cfa8;
+}
+.era-about-card a { color: #f0c419; }
+
+@media (max-width: 640px) {
+  .era-about { padding: 0 14px; }
+}
+
+/* =========================================================
+   登录页 (login.html) —— 自定义单密码框登录页，替代浏览器原生
+   HTTP Basic Auth 弹窗（那个弹窗协议上必须同时显示用户名和密码
+   两个输入框，没法只做成一个密码框）。
+   ========================================================= */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.login-card {
+  width: min(340px, 100%);
+  background: var(--color-card-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 32px 28px;
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.login-logo {
+  height: 44px;
+  width: auto;
+  max-width: 70%;
+  object-fit: contain;
+}
+.login-logo[src=""], .login-logo:not([src]) { display: none; }
+
+.login-site-name {
+  font-size: 15px;
+  color: var(--color-text-dim);
+}
+
+/* 编辑器登录页在站点名下方多一个小标签，说明这是"另外一个密码"，不是站点本身的密码 */
+.login-scope-tag {
+  font-size: 11px;
+  color: var(--color-accent);
+  background: rgba(var(--color-accent-rgb), 0.12);
+  padding: 2px 10px;
+  border-radius: 999px;
+  margin-top: 2px;
+}
+
+.login-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+  margin: 0 0 20px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 16px;
+}
+.login-input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.login-submit-btn {
+  width: 100%;
+  padding: 11px;
+  border-radius: 9px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-weight: 600;
+  font-size: 15px;
+}
+.login-submit-btn:hover {
+  filter: brightness(1.08);
+}
+
+.login-error {
+  color: #f06262;
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---- 顶部导航栏里的"退出登录"链接（仅 ACCESS_PASSWORD 启用时显示）---- */
+.logout-link {
+  font-size: 12px;
+  color: var(--color-text-dim);
+  text-decoration: none;
+  margin-left: 12px;
+}
+.logout-link:hover {
+  color: var(--color-accent);
+}
+
+/* ---- 顶部导航栏里的"📝 编辑器"入口（仅 MDEDIT_PASSWORD 启用时显示）---- */
+.editor-entry-link {
+  font-size: 12px;
+  color: var(--color-text-dim);
+  text-decoration: none;
+  margin-left: 12px;
+}
+.editor-entry-link:hover {
+  color: var(--color-accent);
+}
+
+/* =========================================================
+   Markdown 编辑器 (mdedit.html)
+   三栏布局：左侧文档列表 / 中间原始 Markdown / 右侧实时预览
+   ========================================================= */
+
+.mdedit-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-border);
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.mdedit-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.mdedit-topbar-title {
+  font-size: 14px;
+  color: var(--color-text-dim);
+}
+.mdedit-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mdedit-save-status {
+  font-size: 12px;
+  color: var(--color-text-dim);
+  white-space: nowrap;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mdedit-btn {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+.mdedit-btn:hover {
+  border-color: var(--color-accent);
+}
+.mdedit-btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+.mdedit-btn-primary:hover {
+  filter: brightness(1.08);
+}
+
+.mdedit-layout {
+  display: flex;
+  height: calc(100vh - 53px);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ---- 左栏：文档列表（可收起）---- */
+.mdedit-sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  overflow: hidden;
+}
+.mdedit-sidebar[hidden] { display: none; }
+
+.mdedit-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.mdedit-sidebar-title {
+  font-size: 12px;
+  color: var(--color-text-dim);
+}
+
+/* 侧栏收起后贴在左边缘的一个小展开按钮 */
+.mdedit-sidebar-expand-btn {
+  flex-shrink: 0;
+  width: 20px;
+  background: var(--color-bg-elevated);
+  border: none;
+  border-right: 1px solid var(--color-border);
+  color: var(--color-text-dim);
+  cursor: pointer;
+  font-size: 13px;
+}
+.mdedit-sidebar-expand-btn[hidden] { display: none; }
+.mdedit-sidebar-expand-btn:hover {
+  color: var(--color-accent);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.mdedit-sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+.mdedit-sidebar-actions .mdedit-btn {
+  width: 100%;
+  text-align: left;
+}
+.mdedit-breadcrumb {
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--color-text-dim);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.mdedit-breadcrumb a {
+  color: var(--color-accent-hover);
+  text-decoration: none;
+}
+.mdedit-breadcrumb a:hover {
+  text-decoration: underline;
+}
+.mdedit-breadcrumb .crumb-sep {
+  color: var(--color-border);
+  margin: 0 2px;
+}
+
+.mdedit-file-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+}
+.mdedit-file-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.mdedit-file-row:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.mdedit-file-row.active {
+  background: rgba(var(--color-accent-rgb), 0.15);
+}
+.mdedit-file-icon {
+  flex-shrink: 0;
+  font-size: 14px;
+}
+.mdedit-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+.mdedit-folder-row .mdedit-file-name {
+  color: var(--color-text-dim);
+}
+.mdedit-file-actions {
+  flex-shrink: 0;
+  display: none;
+  gap: 2px;
+}
+.mdedit-file-row:hover .mdedit-file-actions {
+  display: flex;
+}
+.mdedit-icon-btn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-dim);
+  font-size: 12px;
+  padding: 3px 5px;
+  border-radius: 4px;
+}
+.mdedit-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-text);
+}
+
+/* ---- 右侧主区域：视图切换栏 + 编辑/预览两栏 ---- */
+.mdedit-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.mdedit-view-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+}
+.mdedit-view-modes {
+  display: flex;
+  gap: 4px;
+}
+.mdedit-view-mode-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--color-text-dim);
+  font-size: 12px;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+.mdedit-view-mode-btn:hover {
+  color: var(--color-text);
+}
+.mdedit-view-mode-btn.active {
+  background: rgba(var(--color-accent-rgb), 0.15);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.mdedit-theme-toggle {
+  font-size: 15px;
+  padding: 5px 9px;
+}
+
+.mdedit-panes {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+/* 仅编辑 / 仅预览：隐藏另一栏，可见的那一栏铺满，忽略拖动分割线时记下的 flex 比例 */
+.mdedit-panes.mode-edit .mdedit-preview-pane,
+.mdedit-panes.mode-edit .mdedit-resize-handle,
+.mdedit-panes.mode-preview .mdedit-editor-pane,
+.mdedit-panes.mode-preview .mdedit-resize-handle {
+  display: none;
+}
+.mdedit-panes.mode-edit .mdedit-editor-pane,
+.mdedit-panes.mode-preview .mdedit-preview-pane {
+  flex: 1 1 100% !important;
+}
+
+/* 中间可拖动的分割线（仅左右分栏模式显示） */
+.mdedit-resize-handle {
+  flex-shrink: 0;
+  width: 5px;
+  cursor: col-resize;
+  background: var(--color-border);
+  position: relative;
+}
+.mdedit-resize-handle:hover,
+.mdedit-resize-handle:active {
+  background: var(--color-accent);
+}
+.mdedit-resize-handle[hidden] { display: none; }
+
+/* ---- 中栏：原始 Markdown ---- */
+.mdedit-editor-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mdedit-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+}
+.mdedit-toolbar button {
+  background: transparent;
+  border: none;
+  color: var(--color-text-dim);
+  font-size: 13px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  min-width: 30px;
+}
+.mdedit-toolbar button:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text);
+}
+.mdedit-toolbar-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--color-border);
+  margin: 0 4px;
+}
+
+.mdedit-textarea {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  border: none;
+  outline: none;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: "SF Mono", Consolas, "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  padding: 18px 20px;
+}
+
+/* ---- 右栏：实时预览 ---- */
+.mdedit-preview-pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mdedit-preview-header {
+  padding: 9px 20px;
+  font-size: 12px;
+  color: var(--color-text-dim);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+}
+.mdedit-preview-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+/* 预览栏用和阅读弹层一样的"放大版"排版尺寸（而不是聊天气泡那种紧凑尺寸），
+   具体数值直接对照 .md-reader-content .msg 那一份，保持全站视觉一致 */
+.mdedit-preview-body .msg,
+.mdedit-preview-body .msg .bubble {
+  width: 100%;
+  max-width: 100%;
+}
+.mdedit-preview-body .msg .bubble {
+  background: transparent;
+  padding: 0;
+}
+.mdedit-preview-body .msg {
+  font-size: 15px;
+  line-height: 1.9;
+}
+.mdedit-preview-body .msg .bubble h1.md-heading { font-size: 28px; padding-bottom: 10px; border-bottom: 1px solid var(--color-border); }
+.mdedit-preview-body .msg .bubble h2.md-heading { font-size: 23px; padding-bottom: 8px; border-bottom: 1px solid var(--color-border); }
+.mdedit-preview-body .msg .bubble h3.md-heading { font-size: 19px; }
+.mdedit-preview-body .msg .bubble h4.md-heading { font-size: 17px; }
+.mdedit-preview-body .msg .bubble h5.md-heading,
+.mdedit-preview-body .msg .bubble h6.md-heading { font-size: 16px; }
+.mdedit-preview-body .msg .bubble .md-heading { margin: 22px 0 12px; }
+.mdedit-preview-body .msg .bubble .md-heading:first-child { margin-top: 0; }
+
+/* ---- 任务列表 checkbox（markdownRender.js 后处理生成）---- */
+.md-task-item {
+  list-style: none;
+  margin-left: -20px;
+}
+.md-task-checkbox {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+/* ---- Mermaid 流程图容器 ---- */
+.mermaid {
+  background: #fff;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 10px 0;
+  overflow-x: auto;
+  text-align: center;
+}
+
+/* 响应式：窄屏下三栏改为纵向堆叠，侧栏和预览栏给固定高度，编辑区占剩余空间；
+   拖动分割线和视图切换在窄屏下意义不大（本来就叠在一起），分割线直接隐藏 */
+@media (max-width: 960px) {
+  .mdedit-layout {
+    flex-direction: column;
+    height: auto;
+    overflow: visible;
+  }
+  .mdedit-sidebar {
+    width: 100%;
+    max-height: 220px;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .mdedit-sidebar-expand-btn {
+    width: 100%;
+    height: 28px;
+  }
+  .mdedit-panes {
+    flex-direction: column;
+  }
+  .mdedit-panes .mdedit-editor-pane,
+  .mdedit-panes .mdedit-preview-pane {
+    flex: 1 1 auto !important;
+    min-height: 320px;
+  }
+  .mdedit-resize-handle {
+    display: none !important;
+  }
+}
+
+/* =========================================================
+   编辑器专属浅色主题（[data-mdedit-theme="light"]，只影响 mdedit.html
+   自己的界面元素，和站点整体的 THEME 暗色/暖色配置是两套独立的东西）
+   ========================================================= */
+body[data-mdedit-theme="light"] {
+  --mdedit-bg: #ffffff;
+  --mdedit-bg-elevated: #f6f7f9;
+  --mdedit-border: #e2e4e9;
+  --mdedit-text: #1f2229;
+  --mdedit-text-dim: #6a6d75;
+}
+body[data-mdedit-theme="light"] .mdedit-topbar,
+body[data-mdedit-theme="light"] .mdedit-sidebar,
+body[data-mdedit-theme="light"] .mdedit-sidebar-expand-btn,
+body[data-mdedit-theme="light"] .mdedit-view-controls,
+body[data-mdedit-theme="light"] .mdedit-toolbar,
+body[data-mdedit-theme="light"] .mdedit-preview-header {
+  background: var(--mdedit-bg-elevated);
+  border-color: var(--mdedit-border);
+  color: var(--mdedit-text);
+}
+body[data-mdedit-theme="light"] .mdedit-layout,
+body[data-mdedit-theme="light"] .mdedit-textarea,
+body[data-mdedit-theme="light"] .mdedit-preview-body {
+  background: var(--mdedit-bg);
+  color: var(--mdedit-text);
+}
+body[data-mdedit-theme="light"] .mdedit-sidebar,
+body[data-mdedit-theme="light"] .mdedit-sidebar-header,
+body[data-mdedit-theme="light"] .mdedit-sidebar-actions,
+body[data-mdedit-theme="light"] .mdedit-breadcrumb,
+body[data-mdedit-theme="light"] .mdedit-editor-pane,
+body[data-mdedit-theme="light"] .mdedit-toolbar,
+body[data-mdedit-theme="light"] .mdedit-resize-handle,
+body[data-mdedit-theme="light"] .mdedit-preview-header,
+body[data-mdedit-theme="light"] .mdedit-view-controls {
+  border-color: var(--mdedit-border);
+}
+body[data-mdedit-theme="light"] .mdedit-file-name,
+body[data-mdedit-theme="light"] .mdedit-topbar-title,
+body[data-mdedit-theme="light"] .mdedit-save-status,
+body[data-mdedit-theme="light"] .mdedit-sidebar-title,
+body[data-mdedit-theme="light"] .mdedit-toolbar button,
+body[data-mdedit-theme="light"] .mdedit-icon-btn,
+body[data-mdedit-theme="light"] .mdedit-view-mode-btn,
+body[data-mdedit-theme="light"] .back-link {
+  color: var(--mdedit-text-dim);
+}
+body[data-mdedit-theme="light"] .mdedit-folder-row .mdedit-file-name {
+  color: #9aa0ab;
+}
+body[data-mdedit-theme="light"] .mdedit-btn {
+  color: var(--mdedit-text);
+  border-color: var(--mdedit-border);
+}
+body[data-mdedit-theme="light"] .mdedit-file-row:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+body[data-mdedit-theme="light"] .mdedit-file-row.active {
+  background: rgba(var(--color-accent-rgb), 0.12);
+}
+body[data-mdedit-theme="light"] .mdedit-resize-handle {
+  background: var(--mdedit-border);
+}
+/* 浅色主题下预览区的正文排版颜色也跟着换成深色字（默认是给深色背景配的浅色字） */
+body[data-mdedit-theme="light"] .mdedit-preview-body .msg,
+body[data-mdedit-theme="light"] .mdedit-preview-body .msg .bubble .md-heading,
+body[data-mdedit-theme="light"] .mdedit-preview-body .msg .bubble {
+  color: var(--mdedit-text);
+}
+body[data-mdedit-theme="light"] .mdedit-preview-body code {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* =========================================================
+   提示框 / 警告框（::: tip ... ::: 等，markdownRender.js 生成）
+   ========================================================= */
+.md-admonition {
+  border-left: 4px solid var(--color-accent);
+  background: rgba(var(--color-accent-rgb), 0.08);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 14px 0;
+}
+.md-admonition-title {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  color: var(--color-accent);
+}
+.md-admonition p:last-child { margin-bottom: 0; }
+
+.md-admonition-tip { border-left-color: #2fbf71; background: rgba(47, 191, 113, 0.08); }
+.md-admonition-tip .md-admonition-title { color: #2fbf71; }
+.md-admonition-note { border-left-color: #e8a63a; background: rgba(232, 166, 58, 0.08); }
+.md-admonition-note .md-admonition-title { color: #e8a63a; }
+.md-admonition-info { border-left-color: #5a8dee; background: rgba(90, 141, 238, 0.08); }
+.md-admonition-info .md-admonition-title { color: #5a8dee; }
+.md-admonition-warning { border-left-color: #e8a63a; background: rgba(232, 166, 58, 0.08); }
+.md-admonition-warning .md-admonition-title { color: #e8a63a; }
+.md-admonition-danger { border-left-color: #e2554a; background: rgba(226, 85, 74, 0.08); }
+.md-admonition-danger .md-admonition-title { color: #e2554a; }
+
+/* =========================================================
+   脚注（[^1] 引用 + 列表，markdownRender.js 生成）
+   ========================================================= */
+.md-footnote-ref {
+  font-size: 0.75em;
+  margin: 0 1px;
+}
+.md-footnote-ref a {
+  text-decoration: none;
+  color: var(--color-accent);
+}
+.md-footnote-divider {
+  margin: 24px 0 10px;
+  border: none;
+  border-top: 1px solid var(--color-border);
+}
+.md-footnotes {
+  font-size: 13px;
+  color: var(--color-text-dim);
+  padding-left: 20px;
+}
+.md-footnotes li {
+  margin: 4px 0;
+}
+.md-footnote-backref {
+  color: var(--color-accent);
+  text-decoration: none;
+  margin-left: 4px;
+}
+
+/* =========================================================
+   <details>/<summary> 折叠内容
+   ========================================================= */
+.msg .bubble details {
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin: 12px 0;
+}
+.msg .bubble details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.msg .bubble details[open] summary {
+  margin-bottom: 8px;
+}

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<title>编辑器访问密码</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card fade-in">
+      <div class="login-brand">
+        <img src="/images/logo.png" alt="" class="login-logo" id="loginLogo">
+        <span class="login-site-name" data-site-name>拾光编年史</span>
+        <span class="login-scope-tag">Markdown 编辑器</span>
+      </div>
+      <h1 class="login-title" id="loginTitle">编辑器访问密码</h1>
+      <form id="loginForm" class="login-form" autocomplete="off">
+        <input
+          type="password"
+          id="passwordInput"
+          class="login-input"
+          placeholder="密码"
+          autocomplete="current-password"
+          autofocus
+        >
+        <button type="submit" class="login-submit-btn">进入</button>
+        <div class="login-error" id="loginError" hidden></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/siteConfig.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/mdeditLogin.js"></script>
+</body>
+</html>

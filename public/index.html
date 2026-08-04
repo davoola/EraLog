@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<title>纪元时间轴</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-title-prefix="纪元时间轴">
+  <div class="topbar">
+    <div class="brand">
+      <img src="/images/logo.png" alt="" class="brand-logo" id="brandLogo">
+      <div class="brand-titles">
+        <span class="brand-cn" data-site-name>拾光编年史</span>
+        <span class="brand-en" id="brandEn" data-site-name-en>ERALOG</span>
+      </div>
+    </div>
+    <div class="user-area"></div>
+  </div>
+
+  <div class="profile-intro fade-in" id="profileIntro" hidden>
+    <div class="profile-avatar">
+      <img id="profileAvatarImg" src="/profile-avatar" alt="头像" onerror="this.closest('.profile-avatar').style.display='none'">
+    </div>
+    <div class="profile-text-wrap">
+      <div class="profile-text" id="profileText"></div>
+      <div class="profile-stats" id="profileStats" hidden></div>
+    </div>
+  </div>
+
+  <div class="site-search fade-in" id="siteSearch">
+    <input type="search" id="searchInput" class="site-search-input" placeholder="🔍 搜索图片 / 文档 / 视频文件名...">
+    <div class="search-results" id="searchResults" hidden></div>
+  </div>
+
+  <div id="content">
+    <div class="skeleton-timeline">
+      <div class="skeleton-node"></div>
+      <div class="skeleton-node"></div>
+      <div class="skeleton-node"></div>
+    </div>
+  </div>
+
+  <footer class="copyright">© <span data-copyright-year>2026</span> EraLog. All rights reserved.</footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭">✕</button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" type="button" aria-label="上一张">‹</button>
+    <img class="lightbox-image" id="lightboxImage" alt="">
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" type="button" aria-label="下一张">›</button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <div class="md-reader" id="mdReader" hidden>
+    <div class="md-reader-box literary">
+      <div class="md-reader-header">
+        <span class="md-reader-title" id="mdReaderTitle"></span>
+        <button class="md-reader-close" id="mdReaderClose" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="md-reader-content" id="mdReaderContent">
+        <div class="msg"><div class="bubble" id="mdReaderBody"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/siteConfig.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/markdownRender.js"></script>
+  <script src="/js/lightbox.js"></script>
+  <script src="/js/assetLoader.js"></script>
+  <script src="/js/katexLoader.js"></script>
+  <script src="/js/mdReader.js"></script>
+  <script src="/js/timeline.js"></script>
+</body>
+</html>

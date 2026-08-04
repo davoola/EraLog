@@ -1,0 +1,20 @@
+{
+  "name": "eralog",
+  "version": "1.0.0",
+  "description": "拾光编年史 / EraLog —— 按人生纪元整理的成长档案浏览站点",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "optimize-video": "node scripts/optimizeVideo.js"
+  },
+  "_scripts_help": {
+    "optimize-video": "用法: npm run optimize-video -- <视频文件路径> [<另一个文件路径> ...]；把 moov atom 移到文件开头，加快网页播放起播速度，无损操作，见 README「视频加载速度优化」一节"
+  },
+  "dependencies": {
+    "archiver": "^7.0.1",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1"
+  }
+}

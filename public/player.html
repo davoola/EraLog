@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<title>正在播放</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body data-title-prefix="正在播放">
+  <div class="topbar">
+    <a href="#" class="back-link" id="backLink">← 返回纪元</a>
+    <div class="user-area"><span id="videoNameText"></span></div>
+  </div>
+
+  <div class="simple-player-wrap">
+    <div class="video-wrap">
+      <video
+        id="player"
+        controls
+        preload="metadata"
+        playsinline
+        webkit-playsinline
+        x5-playsinline
+        x5-video-player-type="h5"
+        x5-video-player-fullscreen="false"
+      ></video>
+    </div>
+  </div>
+
+  <div class="video-caption-block" id="captionBlock" hidden>
+    <button type="button" class="video-caption-toggle" id="captionToggle" aria-expanded="false">
+      <span>📝 说明</span>
+      <span class="video-caption-chevron">›</span>
+    </button>
+    <div class="video-caption-panel" id="captionPanel" hidden>
+      <div class="msg"><div class="bubble literary-caption" id="captionBody"></div></div>
+    </div>
+  </div>
+
+  <footer class="copyright">© <span data-copyright-year>2026</span> EraLog. All rights reserved.</footer>
+
+  <script src="/js/siteConfig.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/markdownRender.js"></script>
+  <script src="/js/assetLoader.js"></script>
+  <script src="/js/katexLoader.js"></script>
+  <script src="/js/player.js"></script>
+</body>
+</html>
